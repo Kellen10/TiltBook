@@ -1,0 +1,198 @@
+.spacing {
+  /* Defaults, but any ancestor can override the geometry by setting the
+     --tilt-book-* properties (BookShelf does this to fit several on a row). */
+  --book-width: var(--tilt-book-width, 300px);
+  --book-height: var(--tilt-book-height, 455px);
+  --book-depth: var(--tilt-book-depth, 44px);
+  --board: rgba(28, 26, 24, 1);
+  --board-edge: rgba(12, 11, 10, 1);
+  --paper: rgba(238, 234, 224, 1);
+  --paper-line: rgba(196, 188, 172, 1);
+  --book-padding: var(--tilt-book-padding, 64px);
+
+  position: relative;
+  padding: var(--book-padding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene {
+  height: var(--book-height);
+  width: var(--book-width);
+  flex-shrink: 0;
+  transform: perspective(2000px) rotateX(4deg) rotateY(18deg) scale(1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.book {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.front,
+.back,
+.spine,
+.foreEdge,
+.headEdge,
+.tailEdge {
+  position: absolute;
+  backface-visibility: hidden;
+  background: var(--board);
+}
+
+.front,
+.back {
+  inset: 0;
+  overflow: hidden;
+}
+
+.front {
+  border-radius: 1px 5px 5px 1px;
+  transform: translateZ(calc(var(--book-depth) / 2));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.back {
+  border-radius: 5px 1px 1px 5px;
+  transform: rotateY(180deg) translateZ(calc(var(--book-depth) / 2));
+  background: linear-gradient(200deg, var(--board) 0%, var(--board-edge) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.cover {
+  height: 100%;
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: 400ms ease opacity;
+}
+
+.cover[data-loaded='true'] {
+  opacity: 1;
+}
+
+/* Rendered instead of the cover when the Open Library request fails. */
+.fallback {
+  height: 100%;
+  width: 100%;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  background: linear-gradient(160deg, rgba(48, 45, 42, 1) 0%, var(--board-edge) 100%);
+  font-family: var(--font-family-mono);
+}
+
+.fallbackTitle {
+  color: var(--paper);
+  font-size: var(--type-scale-fixed-large);
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fallbackAuthor {
+  color: rgba(238, 234, 224, 0.6);
+  font-size: var(--type-scale-fixed-small);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.spine,
+.foreEdge {
+  height: 100%;
+  width: var(--book-depth);
+  top: 0;
+  left: calc(50% - var(--book-depth) / 2);
+}
+
+.spine {
+  transform: rotateY(-90deg) translateZ(calc(var(--book-width) / 2));
+  background: linear-gradient(90deg, var(--board-edge) 0%, var(--board) 26%, var(--board) 74%, var(--board-edge) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.spineText {
+  color: var(--paper);
+  font-family: var(--font-family-mono);
+  font-size: var(--type-scale-fixed-tiny);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  user-select: none;
+}
+
+.spineAuthor {
+  color: rgba(238, 234, 224, 0.55);
+  padding-top: 16px;
+}
+
+/* The three cut sides of the text block: ruled paper standing in for page edges. */
+.foreEdge,
+.headEdge,
+.tailEdge {
+  background: repeating-linear-gradient(var(--paper) 0px, var(--paper) 2px, var(--paper-line) 2px, var(--paper-line) 3px);
+}
+
+.foreEdge {
+  border-radius: 0 3px 3px 0;
+  transform: rotateY(90deg) translateZ(calc(var(--book-width) / 2));
+  background-image: repeating-linear-gradient(90deg, var(--paper) 0px, var(--paper) 2px, var(--paper-line) 2px, var(--paper-line) 3px);
+}
+
+.headEdge,
+.tailEdge {
+  height: var(--book-depth);
+  width: 100%;
+  left: 0;
+  top: calc(50% - var(--book-depth) / 2);
+}
+
+.headEdge {
+  transform: rotateX(90deg) translateZ(calc(var(--book-height) / 2));
+}
+
+.tailEdge {
+  transform: rotateX(-90deg) translateZ(calc(var(--book-height) / 2));
+}
+
+.shadow {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  height: 48px;
+  width: var(--book-width);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 45%, transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .spacing {
+    --book-width: var(--tilt-book-width, 224px);
+    --book-height: var(--tilt-book-height, 340px);
+    --book-depth: var(--tilt-book-depth, 34px);
+    --book-padding: var(--tilt-book-padding, 40px 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    transform: perspective(2000px) rotateX(4deg) rotateY(18deg) scale(1) !important;
+    transition: none !important;
+  }
+}

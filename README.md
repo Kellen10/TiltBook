@@ -1,85 +1,57 @@
-# tilt-book
+# TiltBook
 
-A 3D book that tilts toward your cursor. The motion is lifted from `FlippableTiltCard` in
-[`nextjs-css-agent-components`](https://github.com/internet-development/nextjs-css-agent-components)
-(this project uses that repo as its base: Next.js pages router, vanilla CSS Modules with native
-nesting, the same `global.css` tokens and path aliases, no Tailwind / SASS / CSS-in-JS).
+A 3D book that tilts toward your cursor.
 
-The cover art is fetched at render time from the **Open Library Covers API** — the demo book is
-_The Singularity Is Near_ by Ray Kurzweil.
+![The Singularity Is Near rendered as a 3D book, angled so the spine shows](docs/preview.png)
 
-## Run
+It's a real box with six faces (cover, back, spine, page edges top, bottom, and side), so when it turns you see the thickness of the book instead of a flat card. Covers come from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers). If a cover fails to load, it falls back to a plain typeset cover.
+
+A plain-JavaScript version of this runs the library shelf on [kellen.dev](https://kellen.dev).
+
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-Dev server on [http://localhost:10001](http://localhost:10001) (port 10001 so it can run alongside
-the component reference repo on 10000).
+Then open [localhost:10001](http://localhost:10001) and move your mouse over the book.
 
-- `npm run build` — production build, typechecked (`ignoreBuildErrors: false`)
-- `npm run format` — Prettier across `**/*.{tsx,ts,js,css,json,md}`
+## Use it
 
-## Layout
+```tsx
+import TiltBook from '@elements/visuals/TiltBook';
 
-```
-common/open-library.ts            Covers API URL builder + the Singularity Is Near record
-elements/visuals/TiltBook.tsx     The component (Tier 1: imports no other in-repo component)
-elements/visuals/TiltBook.module.css
-pages/index.tsx                   Demo page
-global.css / animations.css       Copied from the base repo (themes, type scale, fonts)
+<TiltBook title="Snow Crash" author="Neal Stephenson" coverId={392508} />
 ```
 
-## How the tilt works
+Every prop is optional. With none, you get *The Singularity Is Near*.
 
-Same shape as `FlippableTiltCard`: a `mousemove` listener maps the cursor's position inside the
-element's bounding box to a rotation, kills the transition while tracking so the book follows the
-cursor 1:1, then restores a `400ms ease` transition on `mouseleave` for the ease-out back to rest.
+| Prop | Default | What it does |
+|---|---|---|
+| `title`, `author` | Singularity Is Near, Ray Kurzweil | Printed on the spine and used for alt text |
+| `coverId` | `400518` | Open Library cover id |
+| `coverSrc` | built from `coverId` | Any image URL, if you'd rather not use Open Library |
+| `tilt` | `20` | How far it can turn, in degrees |
+| `restingRotateX`, `restingRotateY` | `4`, `18` | The angle it sits at when you're not touching it |
+| `scale` | `1.06` | How much it grows on hover |
+| `width`, `height`, `depth` | `300px`, `455px`, `44px` | Book size |
 
-Two things differ from the card:
+To find a cover id, search `https://openlibrary.org/search.json?q=TITLE&fields=title,cover_i` and take `cover_i`. Lookups by id aren't rate limited; ISBN lookups are.
 
-1. The rotation drives a `transform-style: preserve-3d` box with **six faces** (front cover, back
-   cover, spine, fore edge, head, tail) instead of a flat card, so the book has real thickness.
-2. It rests at `rotateX(4deg) rotateY(18deg)` rather than flat, so the spine stays visible — a book
-   dead-on to the camera reads as a poster.
+## How it works
 
-## Component API
+On `mousemove`, the cursor's position inside the book is turned into a rotation around the resting angle, with the CSS transition switched off so the book follows the mouse exactly. On `mouseleave`, the transition comes back (400ms ease) and the book settles. It rests turned 18° so the spine is visible, since a book facing you straight on just looks like a poster. Motion is turned off for anyone with reduced motion enabled.
 
-`<TiltBook />` takes all-optional props:
-
-| Prop             | Default                                  | Notes                                      |
-| ---------------- | ---------------------------------------- | ------------------------------------------ |
-| `title`          | `The Singularity Is Near`                | Also used on the spine and the alt text    |
-| `author`         | `Ray Kurzweil`                           | Spine + alt text                           |
-| `coverSrc`       | Open Library cover id `400518`, size `L` | Any image URL                              |
-| `tilt`           | `20`                                     | Max degrees of rotation away from rest     |
-| `restingRotateX` | `4`                                      | Resting pitch                              |
-| `restingRotateY` | `18`                                     | Resting yaw — positive keeps the spine out |
-| `scale`          | `1.06`                                   | Scale applied while the cursor is over it  |
-| `style`          | —                                        | Spread onto the outer wrapper              |
-
-Book dimensions are CSS custom properties on `.spacing` (`--book-width`, `--book-height`,
-`--book-depth`), overridden at the 768px breakpoint. The defaults (300 × 455) match the 330 × 500
-aspect of the Open Library cover.
-
-## Open Library Covers API
+The files that matter:
 
 ```
-https://covers.openlibrary.org/b/$key/$value-$size.jpg
+elements/visuals/TiltBook.tsx         the component
+elements/visuals/TiltBook.module.css  the six faces and the shadow
+common/open-library.ts                cover URL helper
+pages/index.tsx                       the demo page
 ```
 
-`$key` is `id`, `olid`, `isbn`, `oclc`, or `lccn`; `$size` is `S`, `M`, or `L`. Lookups by `id` and
-`olid` are not rate limited — the others are capped at 100 requests per IP per 5 minutes, so
-`common/open-library.ts` defaults to the cover id.
+## Credits
 
-The Singularity Is Near: cover id `400518`, edition `OL7641290M`, ISBN `0670033847`,
-work <https://openlibrary.org/works/OL1958850W>.
-
-If the request fails, `TiltBook` swaps in a typeset fallback cover instead of a broken image.
-
-## Dropping this on a website
-
-`TiltBook.tsx` + `TiltBook.module.css` are self-contained — copy both files, plus
-`common/open-library.ts` if you want the URL helper. The only outside dependencies are the
-`--theme-*`, `--type-scale-*`, and `--font-family-mono` custom properties from `global.css`.
+The tilt motion is adapted from `FlippableTiltCard` in Internet Development Studio's [nextjs-css-agent-components](https://github.com/internet-development/nextjs-css-agent-components) (MIT), and this repo uses that project as its base (Next.js, plain CSS modules, its `global.css`). Cover images are from Open Library.

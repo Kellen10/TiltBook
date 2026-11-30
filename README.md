@@ -2,7 +2,7 @@
 
 A 3D book that tilts toward your cursor.
 
-![The Singularity Is Near rendered as a 3D book, angled so the spine shows](docs/preview.png)
+![The Singularity Is Near as a 3D book, tilting as a cursor moves over it](docs/tiltbook.gif)
 
 It's a real box with six faces (cover, back, spine, page edges top, bottom, and side), so when it turns you see the thickness of the book instead of a flat card. Covers come from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers). If a cover fails to load, it falls back to a plain typeset cover.
 
